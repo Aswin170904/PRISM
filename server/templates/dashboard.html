@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Monitoring Dashboard</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<style>
+body {background:#0f172a;color:white;font-family:Arial;margin:0;display:flex;}
+.sidebar {width:220px;background:#020617;padding:15px;}
+.sidebar a {display:block;color:white;padding:10px;text-decoration:none;}
+.sidebar a.active {background:#4ade80;color:black;}
+.main {flex:1;padding:20px;}
+.card {background:#1e293b;padding:15px;margin:10px;border-radius:10px;}
+</style>
+</head>
+
+<body>
+
+<div class="sidebar">
+<h2>Clients</h2>
+
+<a href="/" class="{{ 'active' if not selected_client }}">All</a>
+
+{% for client in clients %}
+<a href="/?client_id={{client[0]}}"
+   class="{{ 'active' if selected_client==client[0] }}">
+   {{client[0]}}
+</a>
+{% endfor %}
+</div>
+
+<div class="main">
+
+<h1>🚀 Monitoring Dashboard</h1>
+
+<h2>
+{% if selected_client %}
+Viewing: {{selected_client}}
+{% else %}
+Viewing: All Clients
+{% endif %}
+</h2>
+
+<div class="card">
+<h2>⌨️ Typed Text</h2>
+{% for k in key_live %}
+<p>{{k[2]}} | {{k[3]}}</p>
+<p style="color:#4ade80;">👉 {{k[4]}}</p>
+<hr>
+{% endfor %}
+</div>
+
+<div class="card">
+<h2>🖱 Mouse Activity</h2>
+{% for m in mouse_live %}
+<p>{{m[2]}} | {{m[6]}}</p>
+<p>👉 ({{m[3]}},{{m[4]}}) → {{m[5]}}</p>
+<hr>
+{% endfor %}
+</div>
+
+<div class="card">
+<h2>🔌 Device Logs</h2>
+{% for d in devices %}
+<p>{{d[2]}} → {{d[4]}}</p>
+{% endfor %}
+</div>
+
+<div class="card">
+<h2>🔊 Sound Logs</h2>
+{% for s in sounds %}
+<p>{{s[2]}} → {{s[3]}}</p>
+{% endfor %}
+</div>
+
+<div class="card">
+<h2>🌐 Network Logs</h2>
+{% for n in networks %}
+<p>{{n[2]}} → {{n[4]}}:{{n[5]}}</p>
+{% endfor %}
+</div>
+
+<div class="card">
+<h2>🖥 Screen Detection</h2>
+{% for s in screens %}
+<p>{{s[2]}} → {{s[3]}}</p>
+{% endfor %}
+</div>
+
+<div class="card">
+<h2>🚨 Alerts</h2>
+{% for a in alerts %}
+<p>{{a[3]}}</p>
+{% endfor %}
+</div>
+
+<canvas id="clickChart"></canvas>
+<canvas id="timeChart"></canvas>
+
+</div>
+
+<script>
+
+new Chart(document.getElementById('clickChart'), {
+type:'bar',
+data:{
+labels:[{% for c in click_data %}"{{c[0]}}",{% endfor %}],
+datasets:[{data:[{% for c in click_data %}{{c[1]}},{% endfor %}]}]
+}
+});
+
+new Chart(document.getElementById('timeChart'), {
+type:'pie',
+data:{
+labels:[{% for t in time_data %}"{{t[0]}}",{% endfor %}],
+datasets:[{data:[{% for t in time_data %}{{t[1]}},{% endfor %}]}]
+}
+});
+
+setTimeout(()=>location.reload(),5000);
+
+</script>
+
+</body>
+</html>
